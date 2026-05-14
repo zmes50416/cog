@@ -30,6 +30,7 @@ type CompilerPass struct {
 	TrimEnumValues           *TrimEnumValues           `yaml:"trim_enum_values"`
 	ConstantToEnum           *ConstantToEnum           `yaml:"constant_to_enum"`
 	ExtractK8ResourceNames   *CleanupK8ResourceNames   `yaml:"cleanup_k8_resource_names"`
+	ObjectDeprecation        *ObjectDeprecation        `yaml:"object_deprecation"`
 
 	AnonymousStructsToNamed *AnonymousStructsToNamed `yaml:"anonymous_structs_to_named"`
 
@@ -106,6 +107,9 @@ func (pass CompilerPass) AsCompilerPass() (compiler.Pass, error) {
 	}
 	if pass.ExtractK8ResourceNames != nil {
 		return pass.ExtractK8ResourceNames.AsCompilerPass()
+	}
+	if pass.ObjectDeprecation != nil {
+		return pass.ObjectDeprecation.AsCompilerPass()
 	}
 
 	if pass.AnonymousStructsToNamed != nil {
@@ -517,5 +521,22 @@ type CleanupK8ResourceNames struct {
 func (pass CleanupK8ResourceNames) AsCompilerPass() (*compiler.CleanupK8ResourceNames, error) {
 	return &compiler.CleanupK8ResourceNames{
 		PrefixToRemove: pass.PrefixToRemove,
+	}, nil
+}
+
+type ObjectDeprecation struct {
+	Object  string // Expected format: [package].[object]
+	Message string
+}
+
+func (pass ObjectDeprecation) AsCompilerPass() (*compiler.DeprecationMessage, error) {
+	ref, err := compiler.ObjectReferenceFromString(pass.Object)
+	if err != nil {
+		return nil, err
+	}
+
+	return &compiler.DeprecationMessage{
+		Object:  ref,
+		Message: pass.Message,
 	}, nil
 }

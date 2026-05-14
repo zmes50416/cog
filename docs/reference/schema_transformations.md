@@ -265,6 +265,18 @@ name_anonymous_struct:
   as: string
 ```
 
+## `object_deprecation`
+
+N/A
+
+### Usage
+
+```yaml
+object_deprecation:
+  object: string
+  message: string
+```
+
 ## `omit`
 
 Omit rewrites schemas to omit the configured objects.
@@ -370,6 +382,20 @@ It could happen when they add them by mistake in jsonschema/openapi when they de
 
 ```yaml
 trim_enum_values: {}
+```
+
+## `undiscriminated_disjunction_to_any`
+
+UndiscriminatedDisjunctionToAny turns any undiscriminated disjunction into
+the `any` type.
+Disjunctions of scalars are not impacted, disjunctions having a configured
+discriminator field and mapping are not impacted (see DisjunctionInferMapping).
+Note: this pass _should_ run after DisjunctionInferMapping.
+
+### Usage
+
+```yaml
+undiscriminated_disjunction_to_any: {}
 ```
 
 ## `unspec`
