@@ -261,7 +261,7 @@ func (generator *ConverterGenerator) convertOption(context Context, converter Co
 func (generator *ConverterGenerator) mappingForOption(context Context, converter Converter, mapping ConversionMapping, option ast.Option) OptionMapping {
 	optMapping := OptionMapping{
 		Option: option,
-		Guards: generator.guardForAssignments(converter.inputRootPath(), option.Assignments),
+		Guards: generator.guardForAssignments(converter.inputRootPath(), guardableOptionAssignments(option.Assignments)),
 	}
 
 	assignments := tools.Filter(option.Assignments, func(assignment ast.Assignment) bool {
@@ -529,6 +529,50 @@ func (generator *ConverterGenerator) argumentFromDisjunctionStruct(context Conte
 	})
 
 	return arg, true
+}
+
+// guardableOptionAssignments returns the subset of an option's assignments that
+// should contribute to the option's conversion guards.
+//
+// A builder option may set several fields at once: typically a meaningful primary
+// value plus one or more coupled secondary fields that it merely resets to their
+// default. The Prometheus dataquery is the canonical example — its `Range()` option
+// sets `range = true` AND `instant = false`, and `Instant()` does the mirror.
+//
+// Real-world inputs routinely set only the primary field and omit the coupled
+// secondary one, leaving it nil. Guarding on that secondary assignment
+// (`secondary != nil && *secondary == <default>`) would then never hold, so the
+// whole option — including its meaningful primary — is silently skipped and the
+// value is lost during conversion.
+//
+// To avoid that, when an option carries at least one meaningful assignment, any
+// coupled assignment that only resets a nullable boolean to its default (false) is
+// dropped from the guards. The option still emits that assignment at build time;
+// only the match condition is relaxed so that an omitted secondary field no longer
+// blocks the conversion. Options whose assignments are all default-valued keep their
+// original (strict) guards.
+func guardableOptionAssignments(assignments []ast.Assignment) []ast.Assignment {
+	meaningful := tools.Filter(assignments, func(assignment ast.Assignment) bool {
+		return !isCoupledDefaultBoolAssignment(assignment)
+	})
+	if len(meaningful) == 0 {
+		return assignments
+	}
+
+	return meaningful
+}
+
+// isCoupledDefaultBoolAssignment reports whether an assignment merely resets a
+// nullable boolean field to its default value (false), which for a nullable bool is
+// indistinguishable from the field being absent (nil).
+func isCoupledDefaultBoolAssignment(assignment ast.Assignment) bool {
+	if len(assignment.Path) == 0 || !assignment.Path.Last().Type.Nullable {
+		return false
+	}
+
+	value, isBool := assignment.Value.Constant.(bool)
+
+	return isBool && !value
 }
 
 func (generator *ConverterGenerator) guardForAssignments(valuesRootPath ast.Path, assignments []ast.Assignment) []MappingGuard {

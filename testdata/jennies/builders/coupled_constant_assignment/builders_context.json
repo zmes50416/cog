@@ -1,0 +1,178 @@
+{
+  "Schemas": [
+    {
+      "Package": "sandbox",
+      "Metadata": {},
+      "Objects": {
+        "SomeStruct": {
+          "Name": "SomeStruct",
+          "Type": {
+            "Kind": "struct",
+            "Nullable": false,
+            "Struct": {
+              "Fields": [
+                {
+                  "Name": "rangeFlag",
+                  "Type": {
+                    "Kind": "scalar",
+                    "Nullable": true,
+                    "Scalar": {
+                      "ScalarKind": "boolean"
+                    }
+                  },
+                  "Required": false
+                },
+                {
+                  "Name": "instantFlag",
+                  "Type": {
+                    "Kind": "scalar",
+                    "Nullable": true,
+                    "Scalar": {
+                      "ScalarKind": "boolean"
+                    }
+                  },
+                  "Required": false
+                }
+              ]
+            }
+          },
+          "SelfRef": {
+            "ReferredPkg": "sandbox",
+            "ReferredType": "SomeStruct"
+          }
+        }
+      }
+    }
+  ],
+  "Builders": [
+    {
+      "Package": "sandbox",
+      "Name": "SomeStruct",
+      "For": {
+        "Name": "SomeStruct",
+        "Type": {
+          "Kind": "struct",
+          "Nullable": false,
+          "Struct": {
+            "Fields": [
+              {
+                "Name": "rangeFlag",
+                "Type": {
+                  "Kind": "scalar",
+                  "Nullable": true,
+                  "Scalar": {
+                    "ScalarKind": "boolean"
+                  }
+                },
+                "Required": false
+              },
+              {
+                "Name": "instantFlag",
+                "Type": {
+                  "Kind": "scalar",
+                  "Nullable": true,
+                  "Scalar": {
+                    "ScalarKind": "boolean"
+                  }
+                },
+                "Required": false
+              }
+            ]
+          }
+        },
+        "SelfRef": {
+          "ReferredPkg": "sandbox",
+          "ReferredType": "SomeStruct"
+        }
+      },
+      "Options": [
+        {
+          "Name": "asRange",
+          "Args": [],
+          "Assignments": [
+            {
+              "Path": [
+                {
+                  "Identifier": "rangeFlag",
+                  "Type": {
+                    "Kind": "scalar",
+                    "Nullable": true,
+                    "Scalar": {
+                      "ScalarKind": "boolean"
+                    }
+                  }
+                }
+              ],
+              "Value": {
+                "Constant": true
+              },
+              "Method": "direct"
+            },
+            {
+              "Path": [
+                {
+                  "Identifier": "instantFlag",
+                  "Type": {
+                    "Kind": "scalar",
+                    "Nullable": true,
+                    "Scalar": {
+                      "ScalarKind": "boolean"
+                    }
+                  }
+                }
+              ],
+              "Value": {
+                "Constant": false
+              },
+              "Method": "direct"
+            }
+          ],
+          "IsConstructorArg": false
+        },
+        {
+          "Name": "asInstant",
+          "Args": [],
+          "Assignments": [
+            {
+              "Path": [
+                {
+                  "Identifier": "instantFlag",
+                  "Type": {
+                    "Kind": "scalar",
+                    "Nullable": true,
+                    "Scalar": {
+                      "ScalarKind": "boolean"
+                    }
+                  }
+                }
+              ],
+              "Value": {
+                "Constant": true
+              },
+              "Method": "direct"
+            },
+            {
+              "Path": [
+                {
+                  "Identifier": "rangeFlag",
+                  "Type": {
+                    "Kind": "scalar",
+                    "Nullable": true,
+                    "Scalar": {
+                      "ScalarKind": "boolean"
+                    }
+                  }
+                }
+              ],
+              "Value": {
+                "Constant": false
+              },
+              "Method": "direct"
+            }
+          ],
+          "IsConstructorArg": false
+        }
+      ]
+    }
+  ]
+}
